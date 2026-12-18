@@ -16,21 +16,22 @@
 
 package com.ritense.valtimoplugins.objectmanagement.plugin
 
-import com.fasterxml.jackson.core.JsonPointer
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.module.kotlin.convertValue
 import com.ritense.document.domain.patch.JsonPatchService
 import com.ritense.plugin.annotation.Plugin
 import com.ritense.plugin.annotation.PluginAction
 import com.ritense.plugin.annotation.PluginActionProperty
 import com.ritense.plugin.service.PluginService
 import com.ritense.processlink.domain.ActivityTypeWithEventName
+import com.ritense.valtimo.contract.json.LegacyJsonNodes
 import com.ritense.valtimo.contract.json.patch.JsonPatchBuilder
 import com.ritense.valtimoplugins.objectmanagement.service.ObjectManagementCrudService
 import com.ritense.valueresolver.ValueResolverService
 import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.operaton.bpm.engine.delegate.DelegateExecution
+import tools.jackson.core.JsonPointer
+import tools.jackson.databind.JsonNode
+import tools.jackson.module.kotlin.convertValue
 import java.net.URI
 import java.util.UUID
 
@@ -117,7 +118,7 @@ open class ObjectManagementPlugin(
         @PluginActionProperty listOfObjectProcessVariableName: String,
     ) {
         val objects = objectManagementCrudService.getObjectsByObjectManagementTitle(objectManagementConfigurationTitle)
-        val processedObject = objects.results.map { it.record.data }
+        val processedObject = objects.results.map { it.record.data?.let(LegacyJsonNodes::toJackson2) }
 
         execution.setVariable(listOfObjectProcessVariableName, processedObject)
         logger.info {
@@ -149,7 +150,7 @@ open class ObjectManagementPlugin(
 
         val objectDataMap = keyValueMap.associate { it.key to resolvedValuesMap[it.value] }
 
-        val objectData = baseObjectData.deepCopy<JsonNode>()
+        val objectData = baseObjectData.deepCopy()
         val jsonPatchBuilder = JsonPatchBuilder()
 
         objectDataMap
@@ -184,7 +185,7 @@ open class ObjectManagementPlugin(
                 .record
                 .data
 
-        execution.setVariable(objectDataProcessVariableName, objectData)
+        execution.setVariable(objectDataProcessVariableName, objectData?.let(LegacyJsonNodes::toJackson2))
         logger.info { "Successfully retrieved object with url: $objectUrl" }
     }
 

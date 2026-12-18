@@ -16,7 +16,6 @@
 
 package com.ritense.valtimoplugins.objectmanagement.service
 
-import com.fasterxml.jackson.databind.JsonNode
 import com.ritense.objectenapi.ObjectenApiPlugin
 import com.ritense.objectenapi.client.ObjectRecord
 import com.ritense.objectenapi.client.ObjectRequest
@@ -27,6 +26,7 @@ import com.ritense.objectmanagement.repository.ObjectManagementRepository
 import com.ritense.objectmanagement.service.ObjectManagementFacade
 import com.ritense.objecttypenapi.ObjecttypenApiPlugin
 import com.ritense.plugin.service.PluginService
+import tools.jackson.databind.JsonNode
 import java.net.URI
 import java.time.LocalDate
 import java.util.UUID
